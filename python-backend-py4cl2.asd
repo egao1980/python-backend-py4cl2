@@ -1,0 +1,22 @@
+(defsystem "python-backend-py4cl2"
+  :version "0.1.0"
+  :description "Call Python from Common Lisp through py4cl2, in the venv asdf-python installed: (:py4cl2-python ...) next to (:python-requirements ...)"
+  :author "Nikolai Matiushev"
+  :license "MIT"
+  :depends-on ((:version "asdf-python" "0.3.1") "py4cl2")
+  :pathname "src"
+  :serial t
+  :components ((:file "package")
+               (:file "runtime")
+               (:file "component"))
+  :in-order-to ((test-op (test-op "python-backend-py4cl2/tests"))))
+
+(defsystem "python-backend-py4cl2/tests"
+  :depends-on ("python-backend-py4cl2" "rove")
+  :pathname "tests"
+  :serial t
+  :components ((:file "package")
+               (:file "runtime-test"))
+  :perform (test-op (o c)
+             (unless (symbol-call :rove :run c)
+               (error "Tests failed: ~A" (component-name c)))))
