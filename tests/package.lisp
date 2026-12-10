@@ -34,6 +34,14 @@
                     :output nil :error-output :output)
   dir)
 
+(defun delete-test-tree (dir)
+  "Delete DIR. Windows keeps python.exe locked for a moment after the process
+stops: retry for a few seconds, then leave the temp directory behind."
+  (loop repeat 20
+        do (handler-case
+               (return (uiop:delete-directory-tree dir :validate t :if-does-not-exist :ignore))
+             (file-error () (sleep 0.25)))))
+
 (defmacro with-test-venvs ((root) &body body)
   "BODY with asdf-python installing offline (uv) into venvs under a fresh ROOT.
 py4cl2's Python is stopped and its command put back afterwards."
@@ -50,5 +58,5 @@ py4cl2's Python is stopped and its command put back afterwards."
        (unwind-protect (progn ,@body)
          (py4cl2:pystop)
          (pb::%set-python-command ,command)
-         (uiop:delete-directory-tree ,root :validate t :if-does-not-exist :ignore)
-         (uiop:delete-directory-tree ,wheels :validate t :if-does-not-exist :ignore)))))
+         (delete-test-tree ,root)
+         (delete-test-tree ,wheels)))))
