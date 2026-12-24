@@ -12,7 +12,7 @@
   :in-order-to ((test-op (test-op "python-backend-py4cl2/tests"))))
 
 (defsystem "python-backend-py4cl2/tests"
-  :depends-on ("python-backend-py4cl2" "rove")
+  :depends-on ("python-backend-py4cl2" (:version "rove" "0.15.1") (:version "rove-fixtures" "0.1.2"))
   :pathname "tests"
   :serial t
   :components ((:file "package")
