@@ -3,11 +3,7 @@
 Call Python from Common Lisp through [py4cl2](https://github.com/digikar99/py4cl2),
 in the venv [asdf-python](https://github.com/egao1980/asdf-python) installed.
 
-On macOS, use a recent Bash on `PATH` or disable brace expansion for the
-Lisp invocation. Apple's Bash 3.2 can expand dictionary literals in the
-Python startup code sent by py4cl2 2.10.0. From this checkout, for example,
-run `BASH_ENV="$PWD/tests/fixture/py4cl2-bash.sh" sbcl`. The macOS tests
-apply this setting temporarily and restore the previous value.
+On macOS the system's bash 3.2 is enough (py4cl2 2.10.0.1 or later in the registry).
 
 Nothing to write but the `.asd`:
 
@@ -69,7 +65,7 @@ cl-repo test
 The live test needs Python and uv. It builds a wheel offline, installs it
 through a fixture system, and calls it through py4cl2.
 
-OCI: `ghcr.io/egao1980/cl-systems/python-backend-py4cl2:0.1.0`
+OCI: `ghcr.io/egao1980/cl-systems/python-backend-py4cl2:0.1.1`
 
 ## License
 

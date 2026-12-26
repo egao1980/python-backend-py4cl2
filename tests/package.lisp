@@ -44,12 +44,13 @@ stops: retry for a few seconds, then leave the temp directory behind."
 
 (defmacro with-test-venvs ((root) &body body)
   "BODY with asdf-python installing offline (uv) into venvs under a fresh ROOT.
+On macOS the system's bash 3.2 comes first on PATH, whatever else is installed.
 py4cl2's Python is stopped and its command put back afterwards."
-  (let ((wheels (gensym)) (command (gensym)) #+darwin (bash-env (gensym)))
+  (let ((wheels (gensym)) (command (gensym)) #+darwin (path (gensym)))
     `(let* ((,root (fresh-directory "venvs"))
             (,wheels (make-wheelhouse (fresh-directory "wheels")))
             (,command (pb:python-command))
-            #+darwin (,bash-env (stack-process:environment-variable "BASH_ENV"))
+            #+darwin (,path (stack-process:environment-variable "PATH"))
             (ap:*venv-root* ,root)
             (ap:*venv* nil)
             (ap:*installer* :uv)
@@ -59,11 +60,10 @@ py4cl2's Python is stopped and its command put back afterwards."
        (unwind-protect
             (progn
               #+darwin
-              (setf (stack-process:environment-variable "BASH_ENV")
-                    (uiop:native-namestring
-                     (merge-pathnames "py4cl2-bash.sh" *fixture-dir*)))
+              (setf (stack-process:environment-variable "PATH")
+                    (concatenate 'string "/bin:" ,path))
               ,@body)
-         #+darwin (setf (stack-process:environment-variable "BASH_ENV") ,bash-env)
+         #+darwin (setf (stack-process:environment-variable "PATH") ,path)
          (py4cl2:pystop)
          (pb::%set-python-command ,command)
          (delete-test-tree ,root)

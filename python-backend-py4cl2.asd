@@ -1,9 +1,9 @@
 (defsystem "python-backend-py4cl2"
-  :version "0.1.0"
+  :version "0.1.1"
   :description "Call Python from Common Lisp through py4cl2, in the venv asdf-python installed: (:py4cl2-python ...) next to (:python-requirements ...)"
   :author "Nikolai Matiushev"
   :license "MIT"
-  :depends-on ((:version "asdf-python" "0.3.1") "py4cl2")
+  :depends-on ((:version "asdf-python" "0.3.1") (:version "py4cl2" "2.10.0.1"))
   :pathname "src"
   :serial t
   :components ((:file "package")
