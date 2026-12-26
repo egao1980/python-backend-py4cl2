@@ -56,3 +56,10 @@
               (ok (not (py4cl2:python-alive-p)) "RESTART-PYTHON stops it")
               (ok (pb::%same-directory-p (py4cl2:pyeval "__import__('sys').prefix") other)
                   "the next call starts the wanted venv")))))))
+
+(deftest startup-error-keeps-its-message
+  ;; Made here: PYSTART decides after 0.1 s, too short for a slow runner.
+  (let ((c (make-condition 'py4cl2:python-process-startup-error
+                           :command "python" :error-output "SyntaxError")))
+    (ok (search "SyntaxError" (princ-to-string c))
+        "the condition prints outside PYSTART")))
