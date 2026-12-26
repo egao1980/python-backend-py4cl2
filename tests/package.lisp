@@ -45,17 +45,25 @@ stops: retry for a few seconds, then leave the temp directory behind."
 (defmacro with-test-venvs ((root) &body body)
   "BODY with asdf-python installing offline (uv) into venvs under a fresh ROOT.
 py4cl2's Python is stopped and its command put back afterwards."
-  (let ((wheels (gensym)) (command (gensym)))
+  (let ((wheels (gensym)) (command (gensym)) #+darwin (bash-env (gensym)))
     `(let* ((,root (fresh-directory "venvs"))
             (,wheels (make-wheelhouse (fresh-directory "wheels")))
             (,command (pb:python-command))
+            #+darwin (,bash-env (stack-process:environment-variable "BASH_ENV"))
             (ap:*venv-root* ,root)
             (ap:*venv* nil)
             (ap:*installer* :uv)
             (ap:*install-policy* :install)
             (ap:*install-args* (list "--no-index" "--find-links" (uiop:native-namestring ,wheels)))
             (ap:*verbose* nil))
-       (unwind-protect (progn ,@body)
+       (unwind-protect
+            (progn
+              #+darwin
+              (setf (stack-process:environment-variable "BASH_ENV")
+                    (uiop:native-namestring
+                     (merge-pathnames "py4cl2-bash.sh" *fixture-dir*)))
+              ,@body)
+         #+darwin (setf (stack-process:environment-variable "BASH_ENV") ,bash-env)
          (py4cl2:pystop)
          (pb::%set-python-command ,command)
          (delete-test-tree ,root)
